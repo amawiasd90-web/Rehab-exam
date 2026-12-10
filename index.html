@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>اختبارات ارحابا</title>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<style>
+:root{--bg:#eef2f7;--card:#fff;--ink:#1b2a4a;--mut:#5d6b85;--line:#c9d3e3;--blue:#2448a8;--mark:#ffd84d;--bad:#c0392b;--ok:#1e8a4c;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{--bg:#121826;--card:#1c2436;--ink:#e6ecf7;--mut:#9aa7c0;--line:#33405c;--blue:#7a9cff;--mark:#e0b92c;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Readex Pro",Tahoma,sans-serif}
+main{max-width:760px;margin:auto;padding:14px}h1{font-size:1.4rem;margin:.3em 0}h2{font-size:1.1rem}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+input,textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:3px 0}
+button{font:inherit;border:0;border-radius:10px;padding:9px 14px;background:var(--blue);color:#fff;cursor:pointer;margin:3px}
+button.g{background:transparent;color:var(--blue);border:1px solid var(--blue)}
+nav{display:flex;gap:4px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5}nav button{flex:1}
+.opt{display:flex;gap:6px;align-items:center}.opt input[type=radio]{width:auto}
+.bub{width:34px;height:34px;border-radius:50%;border:2px solid var(--ink);background:none;color:var(--ink);padding:0;font-weight:600}
+.bub.on{background:var(--mark);border-color:var(--mark);color:#1b2a4a}
+.grid{display:flex;flex-wrap:wrap;gap:6px}.grid a{width:38px;height:38px;display:grid;place-items:center;border-radius:8px;border:2px solid var(--bad);color:var(--ink);text-decoration:none}
+.grid a.d{border-color:var(--ok);background:var(--ok);color:#fff}
+.q{scroll-margin-top:110px}.ch{display:block;padding:8px;border:1px solid var(--line);border-radius:8px;margin:5px 0;cursor:pointer}.ch.on{background:var(--mark);color:#1b2a4a}
+table{width:100%;border-collapse:collapse}td,th{border:1px solid var(--line);padding:5px;text-align:center}.tw{overflow-x:auto}
+.top{position:sticky;top:0;background:var(--bg);z-index:5;padding:6px 0}.mut{color:var(--mut)}.hide{display:none}
+@media print{nav,.np{display:none}body{background:#fff;color:#000}.c{border:0}}
+.sheet .row{display:flex;gap:8px;align-items:center;margin:4px 0}.sheet .row b{width:30px}
+</style></head><body><main id="app"></main>
+<script>
+const $=s=>document.querySelector(s),A=$('#app'),L='abcd',LA='أبجد';
+const b64u=s=>s.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),u64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');return s+'==='.slice((s.length+3)%4)};
+const enc=o=>b64u(btoa(unescape(encodeURIComponent(JSON.stringify(o))))),dec=s=>JSON.parse(decodeURIComponent(escape(atob(u64(s.trim())))));
+async function zip(o){const b=new Uint8Array(await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());let t='';b.forEach(x=>t+=String.fromCharCode(x));return 'z'+b64u(btoa(t))}
+async function unzip(s){const b=Uint8Array.from(atob(u64(s.slice(1))),c=>c.charCodeAt(0));return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())}
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ex=ld('exam',{id:Date.now().toString(36),t:'',sub:'',tch:'',ph:'',d:40,q:[{q:'',o:['','','',''],k:0}]}),res=ld('res',[]);
+function save(){sv('exam',ex);sv('res',res)}
+/* ===== المعلم ===== */
+function teacher(tab='make'){
+ A.innerHTML=`<h1>اختبارات مدرسة ارحابا الثانوية الشاملة للبنين</h1><nav><button onclick="teacher('make')">الأسئلة</button><button onclick="teacher('res')">النتائج</button><button onclick="teacher('sheet')">ورقة الإجابة</button><button onclick="teacher('scan')">تصحيح بالكاميرا</button></nav><div id="v"></div>`;
+ if(window.STR)STR.getTracks().forEach(t=>t.stop());({make,res:results,sheet,scan})[tab]()}
+function make(){
+ $('#v').innerHTML=`<div class="c"><input id="t" placeholder="عنوان الاختبار" value="${esc(ex.t)}"><input id="sub" placeholder="المادة والصف" value="${esc(ex.sub)}"><input id="tch" placeholder="اسم المعلم" value="${esc(ex.tch)}"><input id="ph" placeholder="رقم واتساب المعلم مثل 9627xxxxxxxx" value="${esc(ex.ph)}"><input id="d" type="number" placeholder="المدة بالدقائق" value="${ex.d}"></div>`+
+ ex.q.map((q,i)=>`<div class="c"><b>سؤال ${i+1}</b><textarea data-i="${i}" class="qq" rows="2">${esc(q.q)}</textarea>${q.o.map((o,j)=>`<label class="opt"><input type="radio" name="k${i}" value="${j}" ${q.k==j?'checked':''}>${LA[j]}) <input class="oo" data-i="${i}" data-j="${j}" value="${esc(o)}"></label>`).join('')}<button class="g" onclick="rd();ex.q.splice(${i},1);save();make()">حذف</button></div>`).join('')+
+ `<button class="g" onclick="rd();ex.q.push({q:'',o:['','','',''],k:0});save();make()">+ سؤال</button><button onclick="rd();link()">حفظ وإنشاء رابط الطلاب</button><button class="g" onclick="if(confirmBox())newEx()">اختبار جديد</button><div id="lk"></div>`}
+function confirmBox(){return $('#lk').dataset.c=='1'||($('#lk').innerHTML='<p>اضغط «اختبار جديد» مرة ثانية لمسح الأسئلة والنتائج.</p>',$('#lk').dataset.c='1',false)}
+function newEx(){ex={id:Date.now().toString(36),t:'',sub:'',tch:ex.tch,ph:ex.ph,d:40,q:[{q:'',o:['','','',''],k:0}]};res=[];save();make()}
+function rd(){['t','sub','tch','ph'].forEach(k=>ex[k]=$('#'+k).value.trim());ex.d=+$('#d').value||40;
+ document.querySelectorAll('.qq').forEach(e=>ex.q[e.dataset.i].q=e.value);document.querySelectorAll('.oo').forEach(e=>ex.q[e.dataset.i].o[e.dataset.j]=e.value);
+ ex.q.forEach((q,i)=>{const r=document.querySelector(`[name=k${i}]:checked`);q.k=r?+r.value:0});save()}
+async function link(){const pub={id:ex.id,t:ex.t,sub:ex.sub,tch:ex.tch,ph:ex.ph,d:ex.d,q:ex.q.map(q=>({q:q.q,o:q.o}))};
+ if(!/^https?:$/.test(location.protocol)){$('#lk').innerHTML='<div class="c" style="color:var(--bad)">افتح التطبيق من رابط GitHub Pages (يبدأ بـ https) وليس من ملف على الهاتف، حتى يعمل رابط الطلاب.</div>';return}
+ let z;try{z=await zip(pub)}catch(e){z=enc(pub)}
+ const u=location.href.split('#')[0]+'#x='+z;$('#lk').innerHTML=`<div class="c"><p>رابط الطلاب (لا يحتوي الإجابات):</p><input value="${u}" readonly onclick="this.select()"><button onclick="navigator.clipboard.writeText('${u}')">نسخ الرابط</button><div id="qr" style="background:#fff;padding:8px;width:fit-content"></div></div>`;
+ try{new QRCode($('#qr'),{text:u,width:220,height:220})}catch(e){$('#qr').textContent='الرابط طويل على QR؛ أرسله نصاً.'}}
+const grade=a=>ex.q.reduce((s,q,i)=>s+(a[i]===L[q.k]?1:0),0);
+function results(){
+ $('#v').innerHTML=`<div class="c"><h2>إضافة إجابات الطلاب</h2><p class="mut">الصق رموز الطلاب الواصلة على واتساب (كل رمز في سطر).</p><textarea id="codes" rows="4"></textarea><button onclick="addCodes()">تصحيح وإضافة</button><p id="msg"></p></div>
+ <div class="c"><h2>تصحيح ورقة إجابة ورقية</h2><input id="pn" placeholder="اسم الطالب"><input id="ps" placeholder="رقم الجلوس"><div class="sheet" id="pb">${ex.q.map((_,i)=>`<div class="row"><b>${i+1}</b>${[0,1,2,3].map(j=>`<button class="bub" data-i="${i}" data-j="${j}" onclick="pick(this)">${LA[j]}</button>`).join('')}</div>`).join('')}</div><button onclick="addPaper()">تصحيح وإضافة</button></div>
+ <div class="c"><h2>كشف النتائج (${res.length})</h2><div class="tw"><table><tr><th>رقم الجلوس</th><th>الاسم</th><th>الدرجة من ${ex.q.length}</th>${ex.q.map((_,i)=>`<th>${i+1}</th>`).join('')}</tr>${res.map(r=>`<tr><td>${esc(r.s)}</td><td>${esc(r.n)}</td><td><b>${grade(r.a)}</b></td>${ex.q.map((q,i)=>`<td style="color:${r.a[i]===L[q.k]?'var(--ok)':'var(--bad)'}">${r.a[i]?LA[L.indexOf(r.a[i])]:'–'}</td>`).join('')}</tr>`).join('')}</table></div><button onclick="csv()">تنزيل الكشف Excel</button></div>`}
+function pick(b){b.parentNode.querySelectorAll('.bub').forEach(x=>x.classList.toggle('on',x===b&&!b.classList.contains('on')))}
+function addRow(r){res=res.filter(x=>x.s!==r.s);res.push(r);res.sort((a,b)=>a.s-b.s);save()}
+function addCodes(){let ok=0,bad=0;$('#codes').value.split(/\s+/).filter(Boolean).forEach(c=>{try{const r=dec(c.replace(/^.*?#r=/,''));if(r.id!==ex.id)throw 0;addRow(r);ok++}catch(e){bad++}});
+ results();$('#msg').textContent=`أُضيف ${ok}`+(bad?`، ورُفض ${bad} (رمز تالف أو لاختبار آخر)`:'')}
+function addPaper(){const a=ex.q.map((_,i)=>{const b=document.querySelector(`#pb .bub.on[data-i="${i}"]`);return b?L[b.dataset.j]:''}).join('');
+ if(!$('#ps').value.trim())return $('#ps').focus();addRow({id:ex.id,n:$('#pn').value.trim(),s:$('#ps').value.trim(),a});results()}
+function csv(){const rows=[['رقم الجلوس','الاسم','الدرجة',...ex.q.map((_,i)=>'س'+(i+1))],...res.map(r=>[r.s,r.n,grade(r.a),...ex.q.map((_,i)=>r.a[i]?LA[L.indexOf(r.a[i])]:'')])];
+ const b=new Blob(['\ufeff'+rows.map(r=>r.map(x=>`"${x}"`).join(',')).join('\n')],{type:'text/csv'});const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download=(ex.t||'نتائج')+'.csv';l.click()}
+function lay(){const N=ex.q.length,R=Math.max(10,Math.ceil(N/2)),gr=Math.ceil(N/R);return{N,R,gr,G:4+5*gr}}
+function cells(){const{R,gr,G,N}=lay(),q=[],st=[];for(let i=0;i<N;i++){const b=5*(gr-Math.floor(i/R)),r=i%R;q.push({l:[b-1,r],o:[0,1,2,3].map(j=>[b-2-j,r])})}
+ for(let k=0;k<3;k++)st.push([...Array(10)].map((_,d)=>[G-3+k,d]));return{q,st}}
+function sheet(){const{G,R}=lay(),W=(G+1)*10,H=(R+1)*10,{q,st}=cells(),C=([c,r])=>[(c+1)*10,(r+1)*10];let s='';
+ const bub=(p,t)=>{const[x,y]=C(p);return`<circle cx="${x}" cy="${y}" r="3.6" fill="none" stroke="#000" stroke-width=".5"/><text x="${x}" y="${y+1.2}" font-size="3.4" fill="#999" text-anchor="middle">${t}</text>`};
+ q.forEach((e,i)=>{const[x,y]=C(e.l);s+=`<text x="${x}" y="${y+1.6}" font-size="4.5" text-anchor="middle">${i+1}</text>`+e.o.map((p,j)=>bub(p,LA[j])).join('')});
+ st.forEach(col=>col.forEach((p,d)=>s+=bub(p,d)));
+ [[0,0],[W,0],[0,H],[W,H]].forEach(([x,y])=>s+=`<rect x="${x-4}" y="${y-4}" width="8" height="8"/>`);
+ $('#v').innerHTML=`<div class="c sheet" style="background:#fff;color:#000"><div style="display:flex;justify-content:space-between;align-items:center"><div><b>مديرية التربية والتعليم – لواء المزار الشمالي<br>مدرسة ارحابا الثانوية الشاملة للبنين</b><br>${esc(ex.t)} – ${esc(ex.sub)} – المعلم: ${esc(ex.tch)}</div><div id="sq"></div></div><p>اسم الطالب: ................................................</p><p style="font-size:.85rem">ظلّل دائرة واحدة لكل سؤال بقلم أسود أو أزرق غامق. ظلّل رقم جلوسك (3 خانات) في الأعمدة الثلاثة على اليمين، مثل 007. لا تكتب قرب المربعات السوداء.</p><svg viewBox="-6 -6 ${W+12} ${H+12}" width="100%" style="font-family:inherit">${s}</svg></div><button class="np" onclick="print()">طباعة</button>`;
+ try{new QRCode($('#sq'),{text:'EX:'+ex.id,width:70,height:70})}catch(e){}}
+function scan(){$('#v').innerHTML=`<div class="c"><p>ضع الورقة على سطح فاتح، ووجّه الكاميرا بحيث تظهر المربعات السوداء الأربعة قرب زوايا الإطار، ثم اضغط «تصحيح الورقة».</p><div style="position:relative"><video id="vd" playsinline autoplay muted style="width:100%;border-radius:10px"></video><div style="position:absolute;inset:5%;border:3px dashed var(--mark);border-radius:6px;pointer-events:none"></div></div><button onclick="snap()">تصحيح الورقة</button><div id="out"></div><canvas id="cv" style="width:100%"></canvas></div>`;
+ navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}}}).then(s=>{$('#vd').srcObject=window.STR=s}).catch(()=>$('#out').textContent='الكاميرا غير متاحة. اسمح للمتصفح باستخدامها ثم افتح التبويب من جديد.')}
+function snap(){const v=$('#vd');if(!v.videoWidth)return;const w=800,h=Math.round(v.videoHeight*w/v.videoWidth),cv=$('#cv');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(v,0,0,w,h);
+ const im=x.getImageData(0,0,w,h),d=im.data,W1=w+1,I=new Float64Array(W1*(h+1));
+ for(let y=0;y<h;y++){let row=0;for(let k=0;k<w;k++){const p=(y*w+k)*4;row+=(d[p]+d[p+1]+d[p+2])/3;I[(y+1)*W1+k+1]=I[y*W1+k+1]+row}}
+ const box=(x0,y0,s)=>{x0=Math.max(0,Math.min(w-s,Math.round(x0)));y0=Math.max(0,Math.min(h-s,Math.round(y0)));s=Math.round(s);return(I[(y0+s)*W1+x0+s]-I[y0*W1+x0+s]-I[(y0+s)*W1+x0]+I[y0*W1+x0])/(s*s)};
+ const{G,R}=lay(),{q,st}=cells(),s=Math.max(8,Math.round(w*.9*8/((G+1)*10+12)*.8));
+ const find=(qx,qy)=>{let best=1e9,bx=0,by=0;for(let y=qy?Math.round(h*.55):s;y<(qy?h-2*s:h*.45);y+=2)for(let k=qx?Math.round(w*.55):s;k<(qx?w-2*s:w*.45);k+=2){const i=box(k,y,s),o=box(k-s/2,y-s/2,2*s),sc=i-(o*4-i)/3;if(sc<best){best=sc;bx=k+s/2;by=y+s/2}}return[bx,by]};
+ const TL=find(0,0),TR=find(1,0),BL=find(0,1),BR=find(1,1);
+ const P=([c,r])=>{const u=(c+1)/(G+1),t=(r+1)/(R+1);return[0,1].map(k=>(1-u)*(1-t)*TL[k]+u*(1-t)*TR[k]+(1-u)*t*BL[k]+u*t*BR[k])};
+ const cell=Math.hypot(TR[0]-TL[0],TR[1]-TL[1])/(G+1),rad=Math.max(2,cell*.18),val=p=>{const[a,b]=P(p);return box(a-rad,b-rad,2*rad)};
+ const qv=q.map(e=>e.o.map(val)),sv2=st.map(c=>c.map(val)),all=[...qv.flat(),...sv2.flat()].sort((a,b)=>a-b),m=all[Math.floor(all.length*.7)];
+ const pickOne=vals=>{const dk=vals.map(v=>1-v/m),o=dk.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);if(o[0][0]<.25)return -1;if(o[1][0]>.25&&o[1][0]>o[0][0]*.7)return -2;return o[0][1]};
+ const ans=qv.map(pickOne),seat=sv2.map(pickOne).map(i=>i<0?'':i).join('');
+ x.lineWidth=3;[TL,TR,BL,BR].forEach(([a,b])=>{x.strokeStyle='#e33';x.strokeRect(a-s/2,b-s/2,s,s)});
+ ans.forEach((j,i)=>{if(j<0)return;const[a,b]=P(q[i].o[j]);x.strokeStyle=j===ex.q[i].k?'#1e8a4c':'#e33';x.beginPath();x.arc(a,b,cell*.4,0,7);x.stroke()});
+ let warn='';try{const qr=jsQR(d,w,h);if(qr&&qr.data.startsWith('EX:')&&qr.data.slice(3)!==ex.id)warn='<p style="color:var(--bad)">هذه الورقة مطبوعة لاختبار آخر.</p>'}catch(e){}
+ const a=ans.map(j=>j>=0?L[j]:j==-2?'*':'').join(''),old=res.find(r=>r.s===seat);window.SC={id:ex.id,s:seat,a};
+ $('#out').innerHTML=warn+`<div class="c"><h2>الدرجة: ${grade(a)} من ${ex.q.length}</h2><p class="mut">أسئلة غير مظللة: ${ans.filter(j=>j==-1).length} – مظللة أكثر من دائرة: ${ans.filter(j=>j==-2).length}. راجع الدوائر على الصورة: الأخضر صحيح والأحمر خطأ.</p><input id="scs" value="${esc(seat)}" placeholder="رقم الجلوس"><input id="scn" value="${esc(old?.n||'')}" placeholder="اسم الطالب"><button onclick="SC.s=$('#scs').value.trim();SC.n=$('#scn').value.trim();if(SC.s){addRow(SC);$('#out').innerHTML='<p>حُفظت في كشف النتائج. صوّر الورقة التالية.</p>'}">حفظ في كشف النتائج</button></div>`}
+/* ===== الطالب ===== */
+function student(p){let st=ld('st_'+p.id,{n:'',s:'',a:[],end:0});const put=()=>sv('st_'+p.id,st);
+ if(st.done)return sent(p,st);
+ if(!st.end){A.innerHTML=`<div class="c"><h1>${esc(p.t)}</h1><p>${esc(p.sub)} – المعلم: ${esc(p.tch)}<br>عدد الأسئلة: ${p.q.length} – المدة: ${p.d} دقيقة</p><input id="n" placeholder="الاسم الرباعي"><input id="s" placeholder="رقم الجلوس" inputmode="numeric"><button onclick="go()">ابدأ الاختبار</button></div>`;
+  window.go=()=>{st.n=$('#n').value.trim();st.s=$('#s').value.trim();if(!st.n||!st.s)return;st.end=Date.now()+p.d*6e4;put();student(p)};return}
+ A.innerHTML=`<div class="top"><b id="tm"></b> <span class="mut">– اضغط رقم السؤال للانتقال إليه</span><div class="grid" id="g"></div></div>`+p.q.map((q,i)=>`<div class="c q" id="q${i}"><b>${i+1}. ${esc(q.q)}</b>${q.o.map((o,j)=>`<span class="ch" data-i="${i}" data-j="${j}">${LA[j]}) ${esc(o)}</span>`).join('')}</div>`).join('')+`<button onclick="fin()">تسليم الاختبار</button><p id="cf"></p>`;
+ const draw=()=>{$('#g').innerHTML=p.q.map((_,i)=>`<a href="#q${i}" onclick="event.preventDefault();q${i}.scrollIntoView()" class="${st.a[i]?'d':''}">${i+1}</a>`).join('');
+  document.querySelectorAll('.ch').forEach(c=>c.classList.toggle('on',st.a[c.dataset.i]===L[c.dataset.j]))};draw();
+ A.onclick=e=>{const c=e.target.closest('.ch');if(c){st.a[c.dataset.i]=L[c.dataset.j];put();draw()}};
+ window.fin=f=>{const left=p.q.filter((_,i)=>!st.a[i]).length;if(left&&!f){$('#cf').innerHTML=`بقي ${left} سؤال بدون إجابة. <button onclick="fin(1)">تسليم على أي حال</button>`;return}
+  clearInterval(T);st.done=1;put();sent(p,st)};
+ const T=setInterval(()=>{const r=st.end-Date.now();if(r<=0)return fin(1);$('#tm').textContent='الوقت المتبقي '+Math.floor(r/6e4)+':'+String(Math.floor(r/1e3)%60).padStart(2,'0')},1e3)}
+function sent(p,st){const code=enc({id:p.id,n:st.n,s:st.s,a:p.q.map((_,i)=>st.a[i]||'').join('')});
+ A.innerHTML=`<div class="c"><h1>تم تسليم الاختبار</h1><p>أرسل رمز إجاباتك للمعلم ليصلك تقييمه. لا تعدّل الرمز.</p><textarea rows="3" readonly>${code}</textarea>${p.ph?`<a href="https://wa.me/${p.ph.replace(/\D/g,'')}?text=${encodeURIComponent(code)}"><button>إرسال للمعلم عبر واتساب</button></a>`:''}<button class="g" onclick="navigator.clipboard.writeText('${code}')">نسخ الرمز</button></div>`}
+window.onhashchange=()=>location.reload();
+const h=location.hash.match(/^#x=(.+)/);if(h){(h[1][0]=='z'?unzip(h[1]):Promise.resolve(dec(h[1]))).then(student).catch(()=>A.innerHTML='<div class="c">رابط الاختبار غير مكتمل. انسخ الرابط كاملاً من المعلم وافتحه مرة أخرى.</div>')}else teacher();
+</script></body></html>
